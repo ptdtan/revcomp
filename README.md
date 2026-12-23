@@ -75,13 +75,14 @@ make test
 ```
 
 This checks every length from 0 to 3,000 bases against a base-by-base reference,
-on the fastest path your CPU has, on the plain 64-bit path, and as C++.
+on the fastest path your CPU has, on the plain 64-bit path, and as C++. It is the
+only command you need, on Linux or on a Mac.
 
 | Command | Extra check | Needs |
 |---|---|---|
 | `make test-sanitize` | Address and undefined-behaviour sanitizers | gcc or clang |
-| `make test-ntl` | Independent check using linear algebra over GF(2) | [NTL](https://libntl.org/) and GMP (`apt install libntl-dev libgmp-dev`) |
-| `make test-arm64` | The arm64 path, from another machine | `apt install gcc-aarch64-linux-gnu qemu-user` |
+| `make test-ntl` | Independent check using linear algebra over GF(2) | [NTL](https://libntl.org/) and GMP (`apt install libntl-dev libgmp-dev`, or `brew install ntl`) |
+| `make test-arm64` | The arm64 path | Nothing on an arm64 machine. On x86 Linux, `apt install gcc-aarch64-linux-gnu qemu-user`. Not available on Intel Macs. |
 
 ## Credits
 

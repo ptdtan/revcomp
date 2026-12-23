@@ -7,12 +7,23 @@ CFLAGS  ?= -O2 -Wall -Wextra
 CXXFLAGS ?= -O2 -Wall -Wextra
 
 # Use everything this machine's CPU has. arm64 needs no flags.
-ifneq (,$(filter arm64 aarch64,$(shell uname -m)))
+OS   := $(shell uname -s)
+ARCH := $(shell uname -m)
+ifneq (,$(filter arm64 aarch64,$(ARCH)))
 NATIVE ?=
 else
 NATIVE ?= -march=native
 endif
 
+# Homebrew's folder is not on the compiler's search path on Apple silicon.
+ifeq ($(OS),Darwin)
+BREW := $(shell brew --prefix 2>/dev/null)
+ifneq (,$(BREW))
+NTL_FLAGS ?= -I$(BREW)/include -L$(BREW)/lib
+endif
+endif
+
+# Only for testing the arm64 path from an x86 Linux machine.
 ARM_CC  ?= aarch64-linux-gnu-gcc
 ARM_RUN ?= qemu-aarch64 -L /usr/aarch64-linux-gnu
 
@@ -38,9 +49,19 @@ test-sanitize: $(B)/native-san $(B)/plain-san
 test-ntl: $(B)/ntl
 	./$(B)/ntl
 
-# The arm64 path from another machine. Needs a cross-compiler and QEMU.
+# The arm64 path. On an arm64 machine (Apple silicon included) this runs natively.
+# On x86 Linux it needs a cross-compiler and QEMU.
+ifneq (,$(filter arm64 aarch64,$(ARCH)))
+test-arm64: $(B)/native
+	./$(B)/native
+else ifeq ($(OS),Darwin)
+test-arm64:
+	@echo "test-arm64 cannot run on an Intel Mac. Use 'make test' to test this machine."
+	@exit 1
+else
 test-arm64: $(B)/arm64
 	$(ARM_RUN) ./$(B)/arm64
+endif
 
 $(B)/native: $(TEST) revcomp.h | $(B)
 	$(CC) -std=c99 $(CFLAGS) $(NATIVE) -I. -o $@ $<
@@ -58,9 +79,10 @@ $(B)/plain-san: $(TEST) revcomp.h | $(B)
 	$(CC) $(CFLAGS) -g -DREVCOMP_NO_SIMD -fsanitize=address,undefined -fno-sanitize-recover=all -I. -o $@ $<
 
 $(B)/ntl: tests/revcomp_ntl.cpp revcomp.h | $(B)
-	$(CXX) $(CXXFLAGS) $(NATIVE) -I. -o $@ $< $(LDFLAGS) -lntl -lgmp -pthread
+	$(CXX) -std=c++11 $(CXXFLAGS) $(NATIVE) -I. $(NTL_FLAGS) -o $@ $< $(LDFLAGS) -lntl -lgmp -pthread
 
 $(B)/arm64: $(TEST) revcomp.h | $(B)
+	@command -v $(ARM_CC) >/dev/null || { echo "$(ARM_CC) not found. On Debian or Ubuntu: apt install gcc-aarch64-linux-gnu qemu-user"; exit 1; }
 	$(ARM_CC) $(CFLAGS) -I. -o $@ $<
 
 $(B):
