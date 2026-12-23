@@ -65,7 +65,7 @@ bytes. On a little-endian machine this is the same layout as an array of
   needs a CPU that has it. Other x86 builds use 64-bit words, which is much
   slower.
 - **arm64 needs no flags.** It uses `RBIT` and NEON, 64 bases per step. This path
-  passes its tests on Apple silicon and under QEMU.
+  passes its tests on an Apple M4 and under QEMU.
 - Define `REVCOMP_NO_SIMD` before including the header to force the plain code.
 
 ## Tests
@@ -93,7 +93,7 @@ make bench
 This times each method on one core, in and out of cache, in a few seconds. Close
 other programs first, and run it two or three times: the numbers should agree.
 
-One run on an Apple silicon Mac, with Apple clang 17, in billions of bases per
+One run on an Apple M4, with Apple clang 17, in billions of bases per
 second:
 
 | Method | 2^20 bases, in cache | 2^28 bases, out of cache |
