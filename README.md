@@ -87,11 +87,19 @@ only command you need, on Linux or on a Mac.
 ## Benchmark
 
 ```bash
+git clone https://github.com/ptdtan/revcomp.git
+cd revcomp
 make bench
 ```
 
 This times each method on one core, in and out of cache, in a few seconds. Close
 other programs first, and run it two or three times: the numbers should agree.
+
+To compare compilers, name one and rebuild:
+
+```bash
+make clean bench CC=clang
+```
 
 One run on an Apple M4, with Apple clang 17, in billions of bases per
 second:
