@@ -84,6 +84,15 @@ only command you need, on Linux or on a Mac.
 | `make test-ntl` | Independent check using linear algebra over GF(2) | [NTL](https://libntl.org/) and GMP (`apt install libntl-dev libgmp-dev`, or `brew install ntl`) |
 | `make test-arm64` | The arm64 path | Nothing on an arm64 machine. On x86 Linux, `apt install gcc-aarch64-linux-gnu qemu-user`. Not available on Intel Macs. |
 
+## Benchmark
+
+```bash
+make bench
+```
+
+This times each method on one core, in and out of cache, in a few seconds. Close
+other programs first, and run it two or three times: the numbers should agree.
+
 ## Credits
 
 The bit reversal is Donald Knuth's, from *The Art of Computer Programming*,

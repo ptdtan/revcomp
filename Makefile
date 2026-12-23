@@ -1,10 +1,11 @@
 # revcomp.h is a single header: there is nothing to build or install.
-# This Makefile only compiles and runs the tests.
+# This Makefile only compiles and runs the tests and the benchmark.
 
 CC      ?= cc
 CXX     ?= c++
 CFLAGS  ?= -O2 -Wall -Wextra
 CXXFLAGS ?= -O2 -Wall -Wextra
+BENCH_CFLAGS ?= -O3 -Wall -Wextra
 
 # Use everything this machine's CPU has. arm64 needs no flags.
 OS   := $(shell uname -s)
@@ -30,7 +31,7 @@ ARM_RUN ?= qemu-aarch64 -L /usr/aarch64-linux-gnu
 B    := build
 TEST := tests/revcomp_test.c
 
-.PHONY: all test test-sanitize test-ntl test-arm64 clean
+.PHONY: all test bench test-sanitize test-ntl test-arm64 clean
 
 all: test
 
@@ -39,6 +40,10 @@ test: $(B)/native $(B)/plain $(B)/cxx
 	./$(B)/native
 	./$(B)/plain
 	./$(B)/cxx
+
+# Speed on this machine, on one core. Takes a few seconds.
+bench: $(B)/bench
+	./$(B)/bench
 
 # The same tests under the address and undefined-behaviour sanitizers.
 test-sanitize: $(B)/native-san $(B)/plain-san
@@ -77,6 +82,9 @@ $(B)/native-san: $(TEST) revcomp.h | $(B)
 
 $(B)/plain-san: $(TEST) revcomp.h | $(B)
 	$(CC) $(CFLAGS) -g -DREVCOMP_NO_SIMD -fsanitize=address,undefined -fno-sanitize-recover=all -I. -o $@ $<
+
+$(B)/bench: bench/bench.c revcomp.h | $(B)
+	$(CC) -std=c99 $(BENCH_CFLAGS) $(NATIVE) -I. -o $@ $<
 
 $(B)/ntl: tests/revcomp_ntl.cpp revcomp.h | $(B)
 	$(CXX) -std=c++11 $(CXXFLAGS) $(NATIVE) -I. $(NTL_FLAGS) -o $@ $< $(LDFLAGS) -lntl -lgmp -pthread
