@@ -65,7 +65,7 @@ bytes. On a little-endian machine this is the same layout as an array of
   needs a CPU that has it. Other x86 builds use 64-bit words, which is much
   slower.
 - **arm64 needs no flags.** It uses `RBIT` and NEON, 64 bases per step. This path
-  has been tested under QEMU, not on real hardware.
+  passes its tests on Apple silicon and under QEMU, but has not been timed.
 - Define `REVCOMP_NO_SIMD` before including the header to force the plain code.
 
 ## Tests
